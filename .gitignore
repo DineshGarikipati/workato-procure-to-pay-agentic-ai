@@ -1,0 +1,7 @@
+.DS_Store
+*.env
+.env*
+settings.yaml
+settings.yaml.enc
+master.key
+*.pem
