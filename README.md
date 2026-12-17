@@ -1,5 +1,7 @@
 # Procure-to-Pay (P2P) Automation with Agentic AI on Workato
 
+![Procure-to-Pay on Workato, built end to end](assets/slides/01-cover.svg)
+
 ![Workato](https://img.shields.io/badge/Workato-iPaaS-6366F1?style=flat-square) ![Agent Studio](https://img.shields.io/badge/Agent%20Studio-Genies%20%7C%20Skills-22D3EE?style=flat-square) ![MCP](https://img.shields.io/badge/MCP-Server-0EA5E9?style=flat-square) ![Event Streams](https://img.shields.io/badge/Event%20Streams-pub%2Fsub-818CF8?style=flat-square) ![Oracle](https://img.shields.io/badge/Oracle-Database-F80000?style=flat-square) ![MuleSoft](https://img.shields.io/badge/MuleSoft-Anypoint-00A0DF?style=flat-square) ![Status](https://img.shields.io/badge/Status-20%2F20%20modules%20tested-34D399?style=flat-square)
 
 An independent, end-to-end Procure-to-Pay build on Workato. It takes an employee's purchase request through rules-based approval, a purchase order in an Oracle ERP simulation, a vendor invoice through an API, and a **three-way match** of invoice, order and goods receipt. Invoices that don't match go to a **review queue**, where a reviewer approves or rejects them with a note. A **Procurement Genie** and a **Workato MCP Server** let people and external AI clients use the same governed recipes.
@@ -70,6 +72,10 @@ This build replaces that with one governed path, from "I need to buy this" to "t
 
 ## 3. Architecture
 
+![Architecture: channels, Workato, systems](assets/slides/02-architecture.svg)
+
+<details><summary><b>Mermaid version</b></summary>
+
 ```mermaid
 flowchart LR
   subgraph SRC["Channels"]
@@ -116,6 +122,8 @@ flowchart LR
   EXP --> FS
 ```
 
+</details>
+
 ### Event Streams vs callable recipe functions
 
 | Use | When | In this project |
@@ -124,6 +132,8 @@ flowchart LR
 | **Recipe function / Skill** | One caller needs an answer back right away | Approval-route and request-status lookups |
 
 ### Three-way match
+
+![Only invoices that match the order and the receipt pass](assets/slides/03-three-way-match.svg)
 
 ```mermaid
 flowchart LR
@@ -141,6 +151,8 @@ flowchart LR
 ```
 
 ## 4. Agentic AI
+
+![An AI agent that acts through governed recipes](assets/slides/04-agentic-ai.svg)
 
 | Component | Role | In this project |
 |---|---|---|
@@ -200,6 +212,8 @@ Workato calls it through the HTTP connector (`CON | P2P | MuleSoft Goods Receipt
 
 ## 6. Modules
 
+![A review queue, a support role, a cost view](assets/slides/05-review-governance.svg)
+
 | Module | What was built | Test |
 |---|---|---|
 | M0 | Setup, Oracle reached through the On-Prem Agent | Tables queried through the agent |
@@ -245,6 +259,8 @@ Workato calls it through the HTTP connector (`CON | P2P | MuleSoft Goods Receipt
 
 ## 8. Verified test results
 
+![What was tested and verified](assets/slides/06-verified-results.svg)
+
 All results were observed in the Workato trial workspace, except the smoke test, which ran in the second workspace.
 
 | Area | Result |
@@ -260,6 +276,8 @@ All results were observed in the Workato trial workspace, except the smoke test,
 | Deployment | Package imported into a second workspace; vendor connection re-authorised; smoke test passed |
 
 ## 9. Problems found and fixed
+
+![Real problems, real fixes](assets/slides/07-problems-solved.svg)
 
 38 problems were logged during the build. A selection:
 
@@ -305,7 +323,7 @@ All results were observed in the Workato trial workspace, except the smoke test,
 ```
 workato-procure-to-pay-agentic-ai/
 ├── README.md        # architecture, flows, API contracts, results, problems, gaps
-├── assets/slides/   # infographic slides from the first draft, not linked from this README
+├── assets/slides/   # 7 infographic slides (SVG) used in this README
 └── .gitignore
 ```
 
