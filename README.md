@@ -2,7 +2,7 @@
 
 ![Procure-to-Pay on Workato, built end to end](assets/slides/01-cover.svg)
 
-![Workato](https://img.shields.io/badge/Workato-iPaaS-6366F1?style=flat-square) ![Agent Studio](https://img.shields.io/badge/Agent%20Studio-Genies%20%7C%20Skills-22D3EE?style=flat-square) ![MCP](https://img.shields.io/badge/MCP-Server-0EA5E9?style=flat-square) ![Event Streams](https://img.shields.io/badge/Event%20Streams-pub%2Fsub-818CF8?style=flat-square) ![Oracle](https://img.shields.io/badge/Oracle-Database-F80000?style=flat-square) ![MuleSoft](https://img.shields.io/badge/MuleSoft-Anypoint-00A0DF?style=flat-square) ![Status](https://img.shields.io/badge/Status-20%2F20%20modules%20tested-34D399?style=flat-square)
+![Workato](https://img.shields.io/badge/Workato-iPaaS-6366F1?style=flat-square) ![Agent Studio](https://img.shields.io/badge/Agent%20Studio-Genies%20%7C%20Skills-22D3EE?style=flat-square) ![MCP](https://img.shields.io/badge/MCP-Server-0EA5E9?style=flat-square) ![Event Streams](https://img.shields.io/badge/Event%20Streams-pub%2Fsub-818CF8?style=flat-square) ![Oracle](https://img.shields.io/badge/Oracle-Database-F80000?style=flat-square) ![MuleSoft](https://img.shields.io/badge/MuleSoft-Anypoint-00A0DF?style=flat-square) ![Status](https://img.shields.io/badge/Status-20%2F20%20modules%20tested-34D399?style=flat-square) ![Manifests](https://img.shields.io/badge/Importable-3%20Workato%20manifests-F59E0B?style=flat-square)
 
 An independent, end-to-end Procure-to-Pay build on Workato. It takes an employee's purchase request through rules-based approval, a purchase order in an Oracle ERP simulation, a vendor invoice through an API, and a **three-way match** of invoice, order and goods receipt. Invoices that don't match go to a **review queue**, where a reviewer approves or rejects them with a note. A **Procurement Genie** and a **Workato MCP Server** let people and external AI clients use the same governed recipes.
 
@@ -18,6 +18,9 @@ An independent, end-to-end Procure-to-Pay build on Workato. It takes an employee
 > - **Vendor system:** a practice HTTP API behind a custom Ruby SDK connector.
 > - **Goods receipts:** a MuleSoft API designed in Anypoint Design Center and served by the MuleSoft **mocking service**. It returns the same sample receipt for every purchase order.
 > - **Payment:** the flow ends at a matched or reviewed invoice. No payment run or banking integration.
+
+> [!TIP]
+> **Don't just read it, import it.** The whole build ships as three ready-to-import Workato packages in [`manifests/`](manifests/): the full P2P project (recipes, API endpoints, Event Streams, Ruby SDK connector, Genie, skills, MCP server), plus the Purchase Requests and Invoice Review Workflow Apps. See [Try it yourself](#13-try-it-yourself).
 
 ---
 
@@ -35,6 +38,7 @@ An independent, end-to-end Procure-to-Pay build on Workato. It takes an employee
 10. [Known gaps](#10-known-gaps)
 11. [Setup prerequisites](#11-setup-prerequisites)
 12. [Repository structure](#12-repository-structure)
+13. [Try it yourself](#13-try-it-yourself)
 
 ---
 
@@ -304,7 +308,7 @@ All results were observed in the Workato trial workspace, except the smoke test,
 - The support role is not yet assigned to a user.
 - The transformation map is tested but not yet used by a live endpoint.
 - The nightly export is a full export, not incremental.
-- The Invoice Review app is a separate project and needs its own manifest.
+- Purchase requests raised through the Genie are saved to the requests table but do not yet start the Slack approval. Only Workflow App requests do (recipe 041).
 
 ## 11. Setup prerequisites
 
@@ -324,12 +328,32 @@ All results were observed in the Workato trial workspace, except the smoke test,
 workato-procure-to-pay-agentic-ai/
 ├── README.md        # architecture, flows, API contracts, results, problems, gaps
 ├── assets/slides/   # 7 infographic slides (SVG) used in this README
+├── manifests/       # 3 importable Workato packages + import guide
 └── .gitignore
 ```
 
-Workato exports, connector source and Postman collections are not published here. They are available for walkthroughs on request.
+Postman collections are not published here. They are available for walkthroughs on request.
 
 Naming conventions: `REC | P2Pnnn | Purpose` · `CON | System | Purpose` · `DT | P2P | Name` · `TOPIC | P2P | Name` · `APP | P2P | Name` · endpoints are lower case.
+
+## 13. Try it yourself
+
+Everything in this README is in [`manifests/`](manifests/) as Workato export packages. Import them and open the same recipes, apps and AI assets that were tested above.
+
+| Package | What you get |
+|---|---|
+| [`p2p-full-project-v2.zip`](manifests/p2p-full-project-v2.zip) | The core project: the PO, ERP, audit, vendor, invoice and three-way-match recipes; 3 API endpoints (JSON invoice, XML invoice, PO status); the `PO Approved` Event Streams topic; the transformation map; the **Ruby SDK** vendor connector; the alert recipe; and the AI folder (**Procurement Genie**, 3 skills, **MCP server**, knowledge base) |
+| [`app-purchase-requests.zip`](manifests/app-purchase-requests.zip) | The **Purchase Requests** Workflow App: the request form and approval pages, recipe 041, the **Approval Routing decision model** and the department approvers lookup table |
+| [`app-invoice-review.zip`](manifests/app-invoice-review.zip) | The **Invoice Review** Workflow App: the exceptions review queue page, the exceptions data table, and recipes 151 and 152 |
+
+**How to import**
+
+1. In Workato, go to **Projects → Import** (or **Recipe Lifecycle Management → Import**) and upload a zip. Start with `p2p-full-project-v2.zip`.
+2. Sign in to each connection. Workato never exports credentials, so the packages contain none.
+3. Fill in the `LKP | P2P Department Approvers` lookup table with your own departments and approvers.
+4. Start the recipes, then follow the [verified test results](#8-verified-test-results) to check them.
+
+Every package was scanned before publishing: no passwords, keys, tokens, email addresses or workspace hostnames. The [import guide](manifests/README.md) lists each connection and what it needs.
 
 ---
 
