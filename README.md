@@ -22,6 +22,9 @@ An independent, end-to-end Procure-to-Pay build on Workato. It takes an employee
 > [!TIP]
 > **Don't just read it, import it.** The whole build ships as three ready-to-import Workato packages in [`manifests/`](manifests/): the full P2P project (recipes, API endpoints, Event Streams, Ruby SDK connector, Genie, skills, MCP server), plus the Purchase Requests and Invoice Review Workflow Apps. See [Try it yourself](#13-try-it-yourself).
 
+> [!NOTE]
+> **New: a Python AI agent on top of this build.** [`python-ai-agent/`](python-ai-agent/) is a chat agent (Gemini + Streamlit) that searches purchase orders, checks pending requests and raises new ones through four Workato API endpoints, with a confirm-before-create guard, server-side validation and a full error log.
+
 ---
 
 ## Contents
@@ -308,7 +311,6 @@ All results were observed in the Workato trial workspace, except the smoke test,
 - The support role is not yet assigned to a user.
 - The transformation map is tested but not yet used by a live endpoint.
 - The nightly export is a full export, not incremental.
-- Purchase requests raised through the Genie are saved to the requests table but do not yet start the Slack approval. Only Workflow App requests do (recipe 041).
 
 ## 11. Setup prerequisites
 
@@ -329,6 +331,7 @@ workato-procure-to-pay-agentic-ai/
 ├── README.md        # architecture, flows, API contracts, results, problems, gaps
 ├── assets/slides/   # 7 infographic slides (SVG) used in this README
 ├── manifests/       # 3 importable Workato packages + import guide
+├── python-ai-agent/ # Gemini + Streamlit chat agent that calls the Workato APIs
 └── .gitignore
 ```
 
