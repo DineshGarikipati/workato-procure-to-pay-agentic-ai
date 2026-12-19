@@ -2,7 +2,7 @@
 
 ![Procure-to-Pay on Workato, built end to end](assets/slides/01-cover.svg)
 
-![Workato](https://img.shields.io/badge/Workato-iPaaS-6366F1?style=flat-square) ![Agent Studio](https://img.shields.io/badge/Agent%20Studio-Genies%20%7C%20Skills-22D3EE?style=flat-square) ![MCP](https://img.shields.io/badge/MCP-Server-0EA5E9?style=flat-square) ![Event Streams](https://img.shields.io/badge/Event%20Streams-pub%2Fsub-818CF8?style=flat-square) ![Oracle](https://img.shields.io/badge/Oracle-Database-F80000?style=flat-square) ![MuleSoft](https://img.shields.io/badge/MuleSoft-Anypoint-00A0DF?style=flat-square) ![Status](https://img.shields.io/badge/Status-20%2F20%20modules%20tested-34D399?style=flat-square) ![Manifests](https://img.shields.io/badge/Importable-3%20Workato%20manifests-F59E0B?style=flat-square)
+![Workato](https://img.shields.io/badge/Workato-iPaaS-6366F1?style=flat-square) ![Agent Studio](https://img.shields.io/badge/Agent%20Studio-Genies%20%7C%20Skills-22D3EE?style=flat-square) ![MCP](https://img.shields.io/badge/MCP-Server-0EA5E9?style=flat-square) ![Event Streams](https://img.shields.io/badge/Event%20Streams-pub%2Fsub-818CF8?style=flat-square) ![Oracle](https://img.shields.io/badge/Oracle-Database-F80000?style=flat-square) ![MuleSoft](https://img.shields.io/badge/MuleSoft-Anypoint-00A0DF?style=flat-square) ![Status](https://img.shields.io/badge/Status-20%2F20%20modules%20tested-34D399?style=flat-square) ![Manifest](https://img.shields.io/badge/Importable-Workato%20manifest%20v3-F59E0B?style=flat-square)
 
 An independent, end-to-end Procure-to-Pay build on Workato. It takes an employee's purchase request through rules-based approval, a purchase order in an Oracle ERP simulation, a vendor invoice through an API, and a **three-way match** of invoice, order and goods receipt. Invoices that don't match go to a **review queue**, where a reviewer approves or rejects them with a note. A **Procurement Genie** and a **Workato MCP Server** let people and external AI clients use the same governed recipes.
 
@@ -20,7 +20,7 @@ An independent, end-to-end Procure-to-Pay build on Workato. It takes an employee
 > - **Payment:** the flow ends at a matched or reviewed invoice. No payment run or banking integration.
 
 > [!TIP]
-> **Don't just read it, import it.** The whole build ships as three ready-to-import Workato packages in [`manifests/`](manifests/): the full P2P project (recipes, API endpoints, Event Streams, Ruby SDK connector, Genie, skills, MCP server), plus the Purchase Requests and Invoice Review Workflow Apps. See [Try it yourself](#13-try-it-yourself).
+> **Don't just read it, import it.** The whole build ships as one ready-to-import Workato package, [`p2p-full-project-v3.zip`](manifests/p2p-full-project-v3.zip): recipes, 6 API endpoints, Event Streams, Ruby SDK connector, decision model, the shared validation function, Genie, skills, MCP server, and both Workflow Apps. See [Try it yourself](#13-try-it-yourself).
 
 > [!NOTE]
 > **New: a Python AI agent on top of this build.** [`python-ai-agent/`](python-ai-agent/) is a chat agent (Gemini + Streamlit) that searches purchase orders, checks pending requests and raises new ones through four Workato API endpoints, with a confirm-before-create guard, server-side validation and a full error log.
@@ -345,13 +345,14 @@ Everything in this README is in [`manifests/`](manifests/) as Workato export pac
 
 | Package | What you get |
 |---|---|
-| [`p2p-full-project-v2.zip`](manifests/p2p-full-project-v2.zip) | The core project: the PO, ERP, audit, vendor, invoice and three-way-match recipes; 3 API endpoints (JSON invoice, XML invoice, PO status); the `PO Approved` Event Streams topic; the transformation map; the **Ruby SDK** vendor connector; the alert recipe; and the AI folder (**Procurement Genie**, 3 skills, **MCP server**, knowledge base) |
+| [`p2p-full-project-v3.zip`](manifests/p2p-full-project-v3.zip) **(latest, everything in one package)** | Everything below plus: endpoints `/po-search`, `/create-prs`, `/search-requests` (082–084), the shared validation recipe function `RF \| P2P \| PO checker`, the decision model, data tables, and both Workflow Apps |
+| [`p2p-full-project-v2.zip`](manifests/p2p-full-project-v2.zip) (older) | The core project: the PO, ERP, audit, vendor, invoice and three-way-match recipes; 3 API endpoints (JSON invoice, XML invoice, PO status); the `PO Approved` Event Streams topic; the transformation map; the **Ruby SDK** vendor connector; the alert recipe; and the AI folder (**Procurement Genie**, 3 skills, **MCP server**, knowledge base) |
 | [`app-purchase-requests.zip`](manifests/app-purchase-requests.zip) | The **Purchase Requests** Workflow App: the request form and approval pages, recipe 041, the **Approval Routing decision model** and the department approvers lookup table |
 | [`app-invoice-review.zip`](manifests/app-invoice-review.zip) | The **Invoice Review** Workflow App: the exceptions review queue page, the exceptions data table, and recipes 151 and 152 |
 
 **How to import**
 
-1. In Workato, go to **Projects → Import** (or **Recipe Lifecycle Management → Import**) and upload a zip. Start with `p2p-full-project-v2.zip`.
+1. In Workato, go to **Projects → Import** (or **Recipe Lifecycle Management → Import**) and upload a zip. Use `p2p-full-project-v3.zip`; it holds everything.
 2. Sign in to each connection. Workato never exports credentials, so the packages contain none.
 3. Fill in the `LKP | P2P Department Approvers` lookup table with your own departments and approvers.
 4. Start the recipes, then follow the [verified test results](#8-verified-test-results) to check them.
