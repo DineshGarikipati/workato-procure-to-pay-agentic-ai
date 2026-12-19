@@ -1,0 +1,7 @@
+# Secrets: keys and URLs live only on my machine
+.env
+
+# Local environment and editor files
+.venv/
+__pycache__/
+.vscode/
