@@ -330,7 +330,7 @@ All results were observed in the Workato trial workspace, except the smoke test,
 workato-procure-to-pay-agentic-ai/
 ├── README.md        # architecture, flows, API contracts, results, problems, gaps
 ├── assets/slides/   # 7 infographic slides (SVG) used in this README
-├── manifests/       # 3 importable Workato packages + import guide
+├── manifests/       # 1 importable Workato package (v3) + import guide
 ├── python-ai-agent/ # Gemini + Streamlit chat agent that calls the Workato APIs
 └── .gitignore
 ```
@@ -341,14 +341,11 @@ Naming conventions: `REC | P2Pnnn | Purpose` · `CON | System | Purpose` · `DT 
 
 ## 13. Try it yourself
 
-Everything in this README is in [`manifests/`](manifests/) as Workato export packages. Import them and open the same recipes, apps and AI assets that were tested above.
+Everything in this README is in [`manifests/`](manifests/) as one Workato export package. Import them and open the same recipes, apps and AI assets that were tested above.
 
 | Package | What you get |
 |---|---|
-| [`p2p-full-project-v3.zip`](manifests/p2p-full-project-v3.zip) **(latest, everything in one package)** | Everything below plus: endpoints `/po-search`, `/create-prs`, `/search-requests` (082–084), the shared validation recipe function `RF \| P2P \| PO checker`, the decision model, data tables, and both Workflow Apps |
-| [`p2p-full-project-v2.zip`](manifests/p2p-full-project-v2.zip) (older) | The core project: the PO, ERP, audit, vendor, invoice and three-way-match recipes; 3 API endpoints (JSON invoice, XML invoice, PO status); the `PO Approved` Event Streams topic; the transformation map; the **Ruby SDK** vendor connector; the alert recipe; and the AI folder (**Procurement Genie**, 3 skills, **MCP server**, knowledge base) |
-| [`app-purchase-requests.zip`](manifests/app-purchase-requests.zip) | The **Purchase Requests** Workflow App: the request form and approval pages, recipe 041, the **Approval Routing decision model** and the department approvers lookup table |
-| [`app-invoice-review.zip`](manifests/app-invoice-review.zip) | The **Invoice Review** Workflow App: the exceptions review queue page, the exceptions data table, and recipes 151 and 152 |
+| [`p2p-full-project-v3.zip`](manifests/p2p-full-project-v3.zip) | Everything in one package: the PO, ERP, audit, vendor, invoice and three-way-match recipes; 6 API endpoints, including `/po-search`, `/create-prs`, `/search-requests` (082–084), the shared validation recipe function `RF \| P2P \| PO checker`, the Event Streams topic, the Ruby SDK connector, the decision model, data tables, the AI folder (Genie, skills, MCP server), and both Workflow Apps |
 
 **How to import**
 
@@ -357,7 +354,7 @@ Everything in this README is in [`manifests/`](manifests/) as Workato export pac
 3. Fill in the `LKP | P2P Department Approvers` lookup table with your own departments and approvers.
 4. Start the recipes, then follow the [verified test results](#8-verified-test-results) to check them.
 
-Every package was scanned before publishing: no passwords, keys, tokens, email addresses or workspace hostnames. The [import guide](manifests/README.md) lists each connection and what it needs.
+The package was scanned before publishing: no passwords, keys, tokens, email addresses or workspace hostnames. The [import guide](manifests/README.md) lists each connection and what it needs.
 
 ---
 
