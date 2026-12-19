@@ -14,6 +14,7 @@ The agent's brain is Google Gemini; every real action goes through **Workato API
 | "What's the status of PO-261213205711?" | `get_po_status` → `GET /po-status` → Oracle |
 | "Show all Finance orders" / "any printer orders?" | `search_pos` → `GET /po-search` (department, item, PO filters, all optional) |
 | "Raise a request for 3 webcams at 2,500 each for IT" | Agent shows a summary → you say yes → `create_purchase_request` → `POST /create-prs` → Workflow App → Slack approval |
+| "What's happening with my monitor request?" | `get_request_status` → `GET /search-requests` → Purchase Requests data table (pending, approved or rejected, before it becomes a PO) |
 
 There's also a **Chat with Genie** button that opens the Workato Genie, which uses the same rules (see the architecture below).
 
@@ -27,6 +28,7 @@ There's also a **Chat with Genie** button that opens the Workato Genie, which us
  Python tools  ──  api-token header  ──►  Workato API Platform
                                            ├─ 081  GET  /po-status     → Oracle (on-prem agent)
                                            ├─ 082  GET  /po-search     → Oracle (optional filters)
+                                           ├─ 084  GET  /search-requests → Purchase Requests table
                                            └─ 083  POST /create-prs ─┐
                                                                      ▼
  Workato Genie skill ───────────────────────► RF  P2P PO checker (recipe function)
@@ -49,6 +51,7 @@ There's also a **Chat with Genie** button that opens the Workato Genie, which us
 | Use the email exactly as typed | Tool description | The model silently "fixed" `test@example` to `test@example.com`. |
 | Email format, department, quantity, price checks | Workato recipe function | The server must validate even if the AI doesn't. Never trust the caller. |
 | Polite tone, three-strikes close | System instruction + Python counter | The AI judges rudeness (it caught Hindi and `sh*t`); Python does the counting, because AI shouldn't be trusted to count. |
+| Search a request by ID, or by email; item only together with email | Workato 084 | Nobody can list other people's requests by searching an item name. Missing input gets a 400 that says what to send; nothing found gets a 404. |
 | Fallback reply | Python | If the model returns nothing, the user gets a hint instead of `None`. |
 | Secrets in `.env` only | `.gitignore` | Keys and workspace URLs never reach GitHub. |
 
@@ -56,7 +59,8 @@ There's also a **Chat with Genie** button that opens the Workato Genie, which us
 
 | File | What it is |
 |---|---|
-| `app.py` | The Streamlit agent: 3 tools, chat memory, guardrails |
+| `app.py` | The Streamlit agent: 4 tools, chat memory, guardrails, branded dark UI |
+| `.streamlit/config.toml` | Dark theme with a neon green accent |
 | `agent.py` | First version: one tool, one question, in the terminal |
 | `test_workato.py` | Plain `requests` call to test an endpoint without the AI |
 | `hello.py` | First Gemini call, to check the key works |
@@ -104,8 +108,12 @@ Note: the Gemini free tier may use prompts to improve its models, so only use te
 | 21 | Genie requests never reached Slack | Skill wrote straight to the data table, so the app trigger never fired | Skill now calls the shared recipe function, which uses the Workflow App |
 | 22 | Recipe function: input evaluation error | Amount formula multiplied the item name | Changed it to quantity × unit price |
 | 23 | 083 returned 200 with an empty message | Function sends a message only on failure | 083 builds its own success message with the record ID |
+| 24 | Agent said "not found" for a pending request | Search only looked in Oracle; requests reach Oracle only after approval | New endpoint 084 searches the Purchase Requests table |
+| 25 | 084 response repeated the message in every row | Fields were flat inside an array | Object with one `message` and a `requests` array of objects |
+| 26 | Postman "Access to this API is disallowed" | Old Postman request kept stale settings | Fresh Postman request |
+| 27 | Agent still used the PO tool for a request ID | New function not added to the `tools` list | Registered `get_request_status` and restarted Streamlit |
+| 28 | Dark theme not applied | File named `config.tonal` | Renamed to `config.toml` inside `.streamlit` |
 
 ## What's next
 
-- A tool to check a purchase request's status by its ID (before it becomes a PO)
 - Move to an agent framework (Google ADK) and compare
