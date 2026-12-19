@@ -46,6 +46,27 @@ def search_pos(department: str = "", item: str = "", po: str = "") -> dict:
         return {"error": "No orders found."}
     return r.json()
 
+def get_request_status(request_id: str = "", email: str = "", item: str = "") -> dict:
+    """Check purchase requests that may still be waiting for approval.
+    Use this when the user asks about a request they raised, or when a PO search finds nothing.
+    Search by request_id if the user has it. Otherwise use their email, and item to narrow it.
+    Item alone is not enough: ask for their email too. Never guess any value."""
+    params = {}
+    if request_id:
+        params["request_id"] = request_id
+    if email:
+        params["email"] = email
+    if item:
+        params["item"] = item
+    r = requests.get(
+        f"{BASE_URL}/search-requests",
+        headers={"api-token": TOKEN},
+        params=params,
+        timeout=15,
+    )
+    if r.status_code in (400, 404):
+        return {"error": r.json().get("message", "No requests found.")}
+    return r.json()
 
 def create_purchase_request(email: str, item: str, quantity: float, unit_price: float, department: str, is_it_item: bool, confirmed: bool) -> dict:
     """Create a new purchase request in the Workato P2P system. All amounts are in INR.
@@ -74,15 +95,15 @@ def create_purchase_request(email: str, item: str, quantity: float, unit_price: 
         return {"error": r.json().get("message", "Price or quantity is invalid.")}
     return r.json()
 
-st.title("P2P Procurement Agent")
-st.caption("Ask about a purchase order. Powered by Gemini and Workato.")
+st.markdown("<h1 style='color:#39FF14; font-weight:800; font-size:3.2rem;'>Procure-to-Pay Agent</h1>", unsafe_allow_html=True)
+st.caption("Built by Dinesh Garikipati · Powered by Gemini and Workato")
 
 if "chat" not in st.session_state:
     client = genai.Client(api_key=os.getenv("GEMINI_API_KEY"))
     st.session_state.chat = client.chats.create(
         model="gemini-3.5-flash-lite",
        config=types.GenerateContentConfig(
-    tools=[get_po_status, search_pos, create_purchase_request],
+        tools=[get_po_status, search_pos, get_request_status, create_purchase_request],
     system_instruction="You are a polite procurement assistant. If the user uses rude or derogatory words, calmly ask them to keep it professional, then carry on helping.",
 ),
     )
